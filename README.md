@@ -1,2 +1,62 @@
 # english-to-ipa
+
 Given an English word, predict its pronunciation as a sequence of IPA phones.
+
+Grapheme-to-phoneme conversion for US English. Team: Lenny Lukach (data + rule-based), Ayan Chandra (neural), Marselis Singh (n-gram / Phonetisaurus).
+
+## Data
+
+Rebuild the splits from scratch:
+
+```bash
+mkdir -p raw && cd raw
+curl -LO https://raw.githubusercontent.com/CUNY-CL/wikipron/master/data/scrape/tsv/eng_latn_us_broad.tsv
+curl -LO https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict
+cd ..
+python3 prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
+```
+
+Python 3.9+, standard library only. Seed 4120. Output is deterministic.
+
+### Files in `data/`
+
+| File | Contents |
+|---|---|
+| `train.tsv` / `dev.tsv` / `test.tsv` | WikiPron, 80/10/10 split **by word** (all pronunciations of a word stay in one split) |
+| `cmu_test.tsv` | CMUdict words not in WikiPron: out-of-domain robustness set |
+| `graphemes.txt`, `phonemes.txt` | Vocabularies, built from train only |
+| `stats.json` | Everything below and more |
+
+Format: `word<TAB>space-separated phones`, one row per pronunciation. A word with 3 pronunciations has 3 rows.
+
+### Conventions (all models must use these)
+
+- **39 phones**, General American, no stress, no length: `a b d dʒ e f h i j k l m n o p s t tʃ u v w z æ ð ŋ ɑ ɔ ə ɚ ɛ ɝ ɡ ɪ ɹ ʃ ʊ ʌ ʒ θ`
+- Diphthongs are **two phones**: `a ɪ`, `a ʊ`, `e ɪ`, `o ʊ`, `ɔ ɪ`. Affricates are **one**: `tʃ`, `dʒ`.
+- Unstressed r-colored schwa is `ɚ` and stressed is `ɝ`. `ə ɹ` is rewritten to `ɚ`, matching CMUdict.
+- Syllabic consonants are schwa + consonant: `l̩` → `ə l`.
+- `ɒ` → `ɑ`, `ɜ` → `ɝ`. Before r, `o`/`e` → `ɔ`/`ɛ`.
+- WikiPron pronunciations with phones outside the inventory (`ɾ`, `ʔ`, `x`, nasal vowels, …) are dropped (1,226 rows). If that leaves a word with no pronunciation, the word is dropped too.
+- Words: lowercased, letters plus internal `'`/`-` only, ≤ 30 chars.
+
+Mapping your model's output (or eSpeak's) into this inventory? Use `prep_data.normalize_phones`, so every system goes through the same normalization.
+
+**Stress:** WikiPron's US broad transcriptions contain no stress marks, so the WikiPron splits are stress-free either way. `--keep_stress` only adds stress to `cmu_test.tsv`.
+
+### Evaluation
+
+A word can have several valid pronunciations. A prediction counts as correct (for WER) if it matches **any** reference. PER uses the **closest** reference.
+
+## Dataset stats (from `stats.json`)
+
+| | Words | Rows |
+|---|---:|---:|
+| train | 62,624 | 81,423 |
+| dev | 7,828 | 10,045 |
+| test | 7,829 | 10,140 |
+| cmu_test | 90,169 | 95,341 |
+
+- 22.2% of WikiPron words have more than one pronunciation (mean 1.30, max 24).
+- Word length: mean 7.8 chars. Pronunciation length: mean 7.2 phones.
+- No phones appear in dev/test that are absent from train.
+- CMUdict vs WikiPron: 80.8% of the 34,943 shared words have at least one identical pronunciation. Most remaining disagreements are reduced vowels (`ə`↔`ɪ`) and cot/caught (`ɔ`↔`ɑ`), which are real variation, not formatting problems.
