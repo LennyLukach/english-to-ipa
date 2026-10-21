@@ -13,7 +13,7 @@ mkdir -p raw && cd raw
 curl -LO https://raw.githubusercontent.com/CUNY-CL/wikipron/master/data/scrape/tsv/eng_latn_us_broad.tsv
 curl -LO https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict
 cd ..
-python3 prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
+python3 src/prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
 ```
 
 Python 3.9+, standard library only. Seed 4120. Output is deterministic.
@@ -39,7 +39,7 @@ Format: `word<TAB>space-separated phones`, one row per pronunciation. A word wit
 - WikiPron pronunciations with phones outside the inventory (`ɾ`, `ʔ`, `x`, nasal vowels, …) are dropped (1,226 rows). If that leaves a word with no pronunciation, the word is dropped too.
 - Words: lowercased, letters plus internal `'`/`-` only, ≤ 30 chars.
 
-Mapping your model's output (or eSpeak's) into this inventory? Use `prep_data.normalize_phones`, so every system goes through the same normalization.
+Mapping your model's output (or eSpeak's) into this inventory? Use `normalize_phones` (`from src.prep_data import normalize_phones`, run from the repo root), so every system goes through the same normalization.
 
 **Stress:** WikiPron's US broad transcriptions contain no stress marks, so the WikiPron splits are stress-free either way. `--keep_stress` only adds stress to `cmu_test.tsv`.
 

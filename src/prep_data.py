@@ -7,7 +7,7 @@ Outputs (in --out):
   graphemes.txt, phonemes.txt    vocabularies from train only
   stats.json                     dataset statistics
 
-what i used(lenny): python3 prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
+what i used(lenny): python3 src/prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
 """
 
 import argparse
