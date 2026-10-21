@@ -1,0 +1,230 @@
+CS4120 G2P PROJECT - CHECK-IN NOTES: DATA PREP
+==============================================
+
+Source of every number below: data/stats.json and the data/*.tsv files,
+produced by:
+
+  python3 prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
+
+(seed 4120, max word length 30, stress and length stripped)
+
+
+------------------------------------------------------------------------------
+1. DRAFT "DATA" SECTION (paste-ready, ~250 words)
+------------------------------------------------------------------------------
+
+We use two English pronunciation dictionaries. Our primary dataset is the
+WikiPron US English broad-transcription lexicon (Lee et al., 2020), scraped
+from Wiktionary, which contains 106,931 word-pronunciation pairs in IPA. Our
+secondary dataset is the CMU Pronouncing Dictionary (CMUdict), which contains
+135,166 entries transcribed in ARPAbet.
+
+We lowercased all words and kept only those made of letters with an optional
+internal apostrophe or hyphen, at most 30 characters long. We normalized
+pronunciations to a 39-phone General American inventory (24 consonants, 15
+vowels), with stress and length removed, and converted CMUdict from ARPAbet
+into the same inventory. Pronunciations containing phones outside the
+inventory (e.g. flaps, glottal stops, nasal vowels from loanwords) were
+dropped (1,226 rows). After cleaning, WikiPron contains 78,281 unique words
+and 101,608 pronunciations.
+
+We split WikiPron 80/10/10 by word (62,624 / 7,828 / 7,829 words), so all
+pronunciations of a word fall in the same split and no word appears in more
+than one split. 22.2% of words have more than one valid pronunciation (mean
+1.30 per word). Words average 7.8 characters and pronunciations average 7.1
+phones. Every phone in dev and test also appears in train.
+
+CMUdict words absent from WikiPron (90,169 words, many of them proper nouns)
+form an out-of-domain robustness test set. On the 34,943 words present in
+both dictionaries, the two sources share at least one identical pronunciation
+for 80.8% of words. Most disagreements are in reduced vowels (ə vs ɪ) and the
+cot/caught vowel (ɔ vs ɑ), which suggests a ceiling on achievable word
+accuracy against any single reference.
+
+
+------------------------------------------------------------------------------
+2. KEY NUMBERS
+------------------------------------------------------------------------------
+
+Raw data
+  WikiPron (eng_latn_us_broad.tsv)   106,931 rows, 80,995 unique raw words
+  CMUdict (cmudict.dict)             135,166 rows
+
+After cleaning (WikiPron)
+  Unique words                       78,281
+  Pronunciations (rows)              101,608
+  Phone inventory                    39  (24 consonants + 15 vowels)
+  Grapheme inventory                 27  (a-z plus apostrophe)
+
+Splits
+  Split      Words     Rows (pronunciations)
+  train      62,624    81,423
+  dev         7,828    10,045
+  test        7,829    10,140
+  cmu_test   90,169    95,341   (CMUdict words not in WikiPron)
+
+Rows dropped
+  WikiPron, bad word form (leading apostrophe, spaces, digits, >30 chars)    942
+  WikiPron, phone outside inventory                                        1,226
+  CMUdict, bad word form                                                   1,028
+
+Lengths (WikiPron, after cleaning)
+  Word length (characters)        mean 7.76, median 7, min 1, max 30
+  Pronunciation length (phones)   mean 7.13, median 7, min 1, max 34
+
+Unseen phones: none (every dev/test phone appears in train)
+
+
+------------------------------------------------------------------------------
+3. PRONUNCIATION AMBIGUITY (the "class distribution" analogue)
+------------------------------------------------------------------------------
+
+Pronunciations per word
+  1 pron     60,898 words  (77.8%)
+  2 prons    13,960 words  (17.8%)
+  3 prons     1,779 words
+  4 prons     1,246 words
+  5+ prons      398 words
+  Mean 1.30, max 24. 22.21% of words have more than one pronunciation.
+
+Most ambiguous words
+  caernarfonshire  24
+  minutiae         17
+  length           14
+  dachshund        14
+  undulate         13
+
+This is why evaluation counts a prediction as correct if it matches ANY
+reference, and computes PER against the CLOSEST reference.
+
+
+------------------------------------------------------------------------------
+4. PHONE FREQUENCY DISTRIBUTION (train, 580,642 phone tokens)
+------------------------------------------------------------------------------
+
+Most frequent              Least frequent
+  ɪ   9.70%                  ʌ   1.01%
+  ə   8.50%                  ŋ   0.90%
+  n   6.47%                  j   0.87%
+  t   5.77%                  w   0.87%
+  s   5.53%                  dʒ  0.84%
+  l   5.19%                  h   0.77%
+  k   4.73%                  tʃ  0.53%
+  ɹ   4.55%                  ɝ   0.49%
+  i   4.09%                  θ   0.46%
+  m   3.24%                  ʒ   0.11%
+                             ð   0.10%
+
+Notes
+  - The distribution is heavily skewed: the two reduced vowels ɪ and ə alone
+    are 18% of all phones, and both are hard to predict from spelling.
+  - ð is rare (0.10%) because counts are per dictionary entry, not per
+    running text: "the", "this", "that" are each one entry.
+  - ʊ is high (2.62%) partly because diphthongs are written as two phones
+    (a ʊ, o ʊ), so ʊ appears in every "ow"/"oh" sound.
+
+
+------------------------------------------------------------------------------
+5. PREPROCESSING PIPELINE AND DESIGN DECISIONS
+------------------------------------------------------------------------------
+
+Word filtering
+  - Lowercase. Keep letters plus internal ' or - only. Drop multi-word
+    entries and words over 30 characters.
+  - Lowercasing merges entries like "Bill" / "bill"; their pronunciations
+    are pooled.
+
+Phone normalization (applied to WikiPron, CMUdict, and later to eSpeak and
+model output so every system uses the same inventory)
+  - Unicode NFC; remove tie bars (t͡ʃ -> tʃ); strip stress (ˈ ˌ) and length (ː).
+  - US-English mappings: ɒ -> ɑ (no father/bother split), ɜ -> ɝ
+    (non-rhotic variants), ɫ -> l, ʍ -> w, ɐ -> ə, ɨ/ᵻ -> ɪ.
+  - Syllabic consonants become schwa + consonant (l̩ -> ə l), as in CMUdict.
+  - Diphthongs are two phones (a ɪ, a ʊ, e ɪ, o ʊ, ɔ ɪ), matching WikiPron.
+    Affricates are one phone (tʃ, dʒ).
+
+Reconciling WikiPron with CMUdict conventions
+  The first run gave 77.0% CMU/WikiPron agreement. Aligning disagreements
+  showed four formatting mismatches, not real pronunciation differences:
+    - d ʒ / t ʃ written without a tie bar      -> dʒ / tʃ
+    - o ɹ vs CMU ɔ ɹ (adore, afford)            -> ɔ ɹ
+    - e ɹ vs CMU ɛ ɹ (air, aware)               -> ɛ ɹ
+    - ə ɹ vs CMU ɚ (aberration, accelerate)     -> ɚ
+  After fixing these, agreement rose to 80.8%.
+
+Stress
+  WikiPron's US broad transcriptions contain no stress marks at all, so the
+  main splits are stress-free regardless of settings. --keep_stress only
+  affects cmu_test.tsv. Stress prediction is out of scope.
+
+Splitting
+  - 80/10/10 by unique word, seed 4120, deterministic.
+  - Splitting by word (not by row) prevents leakage: a word's alternate
+    pronunciations never appear in both train and test.
+  - Vocabularies (graphemes.txt, phonemes.txt) are built from train only.
+
+
+------------------------------------------------------------------------------
+6. CMUDICT vs WIKIPRON AGREEMENT
+------------------------------------------------------------------------------
+
+Shared words: 34,943. Agree on at least one pronunciation: 28,248 (80.84%).
+
+Top phone differences on disagreeing words (CMU -> WikiPron)
+  ə -> ɪ   1,675     reduced vowel quality
+  ɪ -> ə     449     reduced vowel quality
+  o -> ə     297     vowel reduction
+  ɔ -> ɑ     273     cot/caught merger
+  ə -> ʌ     271     stressed vs unstressed schwa
+  i -> ɪ     236     final/unstressed i
+  ɹ -> ɚ     207     syllabification of r before vowels
+  ə -> (none) 140    schwa deletion
+  ɑ -> ə     139     vowel reduction
+  ɪ -> i     125
+
+Takeaways for the writeup
+  - Two careful, independent dictionaries disagree on ~1 in 5 words, mostly
+    in unstressed vowels. That is a useful reference point when reading
+    model WER: some "errors" are legitimate variants.
+  - Expect models' errors to cluster in the same places (ə/ɪ, ɑ/ɔ).
+  - cmu_test results will likely be worse than test: different annotation
+    conventions plus many proper nouns.
+
+
+------------------------------------------------------------------------------
+7. MATERIAL FOR OTHER SECTIONS
+------------------------------------------------------------------------------
+
+Introduction (framing)
+  - Task: map an English word (grapheme sequence) to its pronunciation as a
+    sequence of IPA phones. Hard because English spelling is inconsistent
+    (e.g. "ough" in though/through/tough) and many words have several valid
+    pronunciations.
+  - Compare three approaches: rule-based (eSpeak NG, no training),
+    statistical n-gram (Phonetisaurus), and neural (PyTorch).
+
+Experiments (evaluation conventions already fixed by the data)
+  - WER: prediction is correct if it exactly matches any reference.
+  - PER: edit distance to the closest reference / reference length.
+  - Also planned: PanPhon phonetic feature distance, inference speed,
+    training time.
+  - All predictions pass through prep_data.normalize_phones before scoring.
+  - Tune on dev; run test once at the end; report cmu_test as robustness.
+
+Preliminary results
+  - Not available yet. Dev numbers for eSpeak and Phonetisaurus go here.
+
+
+------------------------------------------------------------------------------
+8. LIMITATIONS / DISCUSSION POINTS FOR THE TA MEETING
+------------------------------------------------------------------------------
+
+  - WikiPron "US" data includes some UK-style and narrow transcriptions;
+    we normalize or drop these, but the data is still noisy.
+  - Dropping out-of-inventory phones removes ~1.2% of rows, mostly loanwords
+    and narrow transcriptions (x, ɾ, nasal vowels, ʔ).
+  - No stress: our results will not be comparable to stress-aware benchmarks.
+  - The ~19% CMU/WikiPron disagreement suggests a ceiling on word accuracy.
+  - Open questions: who owns the shared evaluation script; adding WER to the
+    proposal's evaluation methods; whether to run Phonetisaurus and the neural
+    model in Colab or on Linux.
