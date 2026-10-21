@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
-"""Prepare G2P data for CS4120: WikiPron (US English, broad) + CMUdict.
+'''
+Prepare G2P data for WikiPron + CMUdict.
 
 Outputs (in --out):
   train.tsv, dev.tsv, test.tsv   WikiPron, 80/10/10 split by word
@@ -7,9 +7,8 @@ Outputs (in --out):
   graphemes.txt, phonemes.txt    vocabularies from train only
   stats.json                     dataset statistics
 
-TSV format: word<TAB>space-separated phones, one row per pronunciation.
-Standard library only.
-"""
+what i used(lenny): python3 prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
+'''
 
 import argparse
 import difflib
@@ -73,6 +72,11 @@ STRESS_MARK = {"0": "", "1": "ˈ", "2": "ˌ"}
 
 
 def clean_word(w, max_len):
+    '''
+    lowercases each word
+    keeps only letters ( allows ' and - if not at the start or end of the word)
+    drops words over 30 characters (max len)
+    '''
     w = unicodedata.normalize("NFC", w.strip().lower())
     if " " in w or len(w) > max_len or not WORD_RE.match(w):
         return None
@@ -80,7 +84,10 @@ def clean_word(w, max_len):
 
 
 def normalize_phones(phones, keep_stress=False, keep_length=False):
-    """Map raw phone tokens to the shared inventory. Returns a list of phones."""
+    '''
+    Normalize phones to INVENTORY, removing tie bars, stress, and length
+    If keep_stress or keep_length is True, the corresponding diacritic is kept on the first phone.
+    '''
     out = []
     for p in phones:
         p = unicodedata.normalize("NFC", p)
@@ -106,9 +113,6 @@ def normalize_phones(phones, keep_stress=False, keep_length=False):
     return rewrite_sequences(out)
 
 
-# Two-phone rewrites that reconcile WikiPron with CMUdict conventions:
-# untied affricates, no o/ɔ or e/ɛ contrast before r, and ə ɹ written as ɚ
-# (CMUdict uses ER0 even before vowels, e.g. aberration).
 PAIR_MAP = {
     ("t", "ʃ"): ["tʃ"],
     ("d", "ʒ"): ["dʒ"],
@@ -120,8 +124,9 @@ R_COLORED = {"ɹ", "ɝ", "ɚ"}
 
 
 def rewrite_sequences(phones):
-    """Apply PAIR_MAP left to right, then collapse doubled r-coloring
-    ("ɝ ɹ", "ɚ ɹ", "ɹ ɹ" from "ɑ ˞ ɹ"). Stress/length on the first phone is kept."""
+    '''
+    Rewrite sequences of phones to match INVENTORY, e.g. t + ʃ -> tʃ, ə + ɹ -> ɚ.
+    '''
     out = []
     i = 0
     while i < len(phones):
