@@ -36,6 +36,7 @@ Format: `word<TAB>space-separated phones`, one row per pronunciation. A word wit
 - Unstressed r-colored schwa is `ɚ` and stressed is `ɝ`. `ə ɹ` is rewritten to `ɚ`, matching CMUdict.
 - Syllabic consonants are schwa + consonant: `l̩` → `ə l`.
 - `ɒ` → `ɑ`, `ɜ` → `ɝ`. Before r, `o`/`e` → `ɔ`/`ɛ`.
+- British diphthongs in WikiPron's US file are mapped to US: `ə ʊ` → `o ʊ` (go), `ʌ ɪ` → `a ɪ` (my).
 - WikiPron pronunciations with phones outside the inventory (`ɾ`, `ʔ`, `x`, nasal vowels, …) are dropped (1,226 rows). If that leaves a word with no pronunciation, the word is dropped too.
 - Words: lowercased, letters plus internal `'`/`-` only, ≤ 30 chars.
 
@@ -51,12 +52,12 @@ A word can have several valid pronunciations. A prediction counts as correct (fo
 
 | | Words | Rows |
 |---|---:|---:|
-| train | 62,624 | 81,423 |
-| dev | 7,828 | 10,045 |
-| test | 7,829 | 10,140 |
+| train | 62,624 | 81,278 |
+| dev | 7,828 | 10,032 |
+| test | 7,829 | 10,120 |
 | cmu_test | 90,169 | 95,341 |
 
-- 22.2% of WikiPron words have more than one pronunciation (mean 1.30, max 24).
-- Word length: mean 7.8 chars. Pronunciation length: mean 7.2 phones.
+- 22.1% of WikiPron words have more than one pronunciation (mean 1.30, max 24).
+- Word length: mean 7.8 chars. Pronunciation length: mean 7.1 phones.
 - No phones appear in dev/test that are absent from train.
-- CMUdict vs WikiPron: 80.8% of the 34,943 shared words have at least one identical pronunciation. Most remaining disagreements are reduced vowels (`ə`↔`ɪ`) and cot/caught (`ɔ`↔`ɑ`), which are real variation, not formatting problems.
+- CMUdict vs WikiPron: 81.5% of the 34,943 shared words have at least one identical pronunciation. Most remaining disagreements are reduced vowels (`ə`↔`ɪ`) and cot/caught (`ɔ`↔`ɑ`), which are real variation, not formatting problems.
