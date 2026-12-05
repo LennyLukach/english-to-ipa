@@ -1,5 +1,5 @@
 {
-  "split": "data/cmu_test.tsv",
+  "split": "data/processed/cmu_test.tsv",
   "n_words": 90169,
   "n_reference_rows": 95341,
   "WER_pct": 46.32,

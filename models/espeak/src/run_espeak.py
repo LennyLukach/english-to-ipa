@@ -1,6 +1,7 @@
 """Run eSpeak NG (en-us) on every unique word of a split, one process per word (batch -f mode
 merges lines into sentences and breaks 1:1 alignment), and save raw IPA output.
-Usage: python run_espeak.py --split ../../repo_zip/english-to-ipa-main/data/dev.tsv --out espeak_raw_dev.tsv"""
+Usage (from the repo root):
+  python models/espeak/src/run_espeak.py --split data/processed/dev.tsv --out models/espeak/outputs/espeak_raw_dev.tsv"""
 import argparse, json, platform, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
 
