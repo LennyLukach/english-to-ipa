@@ -1,0 +1,124 @@
+CHECK-IN NOTES: RULE-BASED METHOD (eSpeak NG)
+CS4120 G2P project (Lenny, Ayan, Marselis)
+
+What this file is: a quick draft of the rule-based results and what they mean,
+for the final report. Numbers come from espeak_baseline/espeak_<split>_metrics.json
+and espeak_raw_<split>_timing.json. To regenerate (from the repo root, venv with
+rapidfuzz + panphon, espeak-ng installed):
+
+  for s in dev test cmu_test; do
+    python espeak_baseline/run_espeak.py --split data/$s.tsv --out espeak_baseline/espeak_raw_$s.tsv
+    python espeak_baseline/evaluate.py --raw espeak_baseline/espeak_raw_$s.tsv --split data/$s.tsv --repo . --prefix $s
+  done
+
+
+==============================================================================
+THE SHORT VERSION
+==============================================================================
+
+  * eSpeak NG (1.52.0, en-us voice) is a hand-written rule system: no
+    training, no data.
+  * It gets the whole word exactly right about 61% of the time, and about
+    89% of individual sounds right.
+  * Almost all errors are vowels in unstressed syllables. Consonants are
+    nearly always right.
+  * It's our lower bound: the n-gram and neural models should beat it.
+
+
+==============================================================================
+1. RESULTS TABLE
+==============================================================================
+
+  Split      Words    WER      PER micro  PER macro  PanPhon/ref phone
+  --------   ------   ------   ---------  ---------  -----------------
+  dev         7,828   38.98%   10.65%     10.40%     0.310
+  test        7,829   40.15%   10.84%     10.42%     0.310
+  cmu_test   90,169   46.32%   12.50%     12.81%     0.345
+
+  Training time: 0 (no training).
+  Inference: ~295 words/sec with 8 parallel workers, ~110 words/sec one at a
+  time. (Measured while the machine was busy; an earlier run got 500-1,300
+  words/sec. Most of the cost is starting one espeak-ng process per word.)
+
+
+==============================================================================
+2. WHAT THE METRICS MEAN
+==============================================================================
+
+  WER (word error rate): % of words where the output doesn't exactly match
+    any accepted pronunciation. One wrong sound = whole word wrong.
+  PER micro (phone error rate): of all reference sounds, the % eSpeak got
+    wrong (substituted, dropped, or added). Long words count more.
+  PER macro: same, but averaged per word, so every word counts equally.
+  PanPhon distance: how *badly* the wrong sounds are wrong. Mixing up two
+    similar vowels costs little; mixing up a consonant and a vowel costs a
+    lot. 0.31 per sound means most errors are near-misses.
+
+  Why WER is high but PER is low: words average ~7 sounds, so a 10-11% sound
+  error rate is enough to make ~40% of words not match exactly. Most misses
+  are one vowel off in an otherwise correct word.
+
+
+==============================================================================
+3. WHAT THE RESULTS SHOW
+==============================================================================
+
+Dev vs test: nearly identical (38.98% vs 40.15% WER). Expected, since eSpeak
+has nothing to tune, so it can't overfit dev. The ~1 point gap is just
+sampling noise.
+
+cmu_test is worse (46.32% WER): it's labeled by CMUdict instead of WikiPron
+and is mostly proper names, where English spelling rules work poorly. It also
+has 250 sounds that couldn't be mapped to our 39 phones (mostly x, the
+German "Bach" sound). And CMUdict and WikiPron agree on only 81.5% of shared
+words, so some of this gap is dictionary convention, not eSpeak mistakes.
+
+Main error types (dev, reference -> eSpeak):
+
+  Error          Count  Example                                 What happened
+  -------------  -----  --------------------------------------  -------------------------------
+  i -> ɪ           366  prometheus: p ɹ o ʊ m i θ i ə s          "ee" vs "ih" in a weak syllable
+                              -> p ɹ o ʊ m i θ ɪ ə s
+  ə -> ɪ           335  skeletal: s k ɛ l ə t ə l                which weak vowel; often both
+                              -> s k ɛ l ɪ t ə l                 are acceptable
+  æ -> ə           168  sweatpants: s w ɛ t p æ n t s            reduced a vowel that stays full
+                              -> s w ɛ t p ə n t s
+  ə -> æ           202  palatal: p æ l ə t ə l                   kept full a vowel that reduces
+                              -> p æ l æ t ə l
+  o ʊ -> ə/ɑ       187  polyptoton: p ɑ l ə p t o ʊ t ɑ n        reduced an "oh" vowel (shows up
+                              -> p ɑ l ɪ p t ɑ t ə n             as dropped ʊ)
+  ɚ -> ɹ           131  sphere: s f ɪ ɚ -> s f ɪ ɹ               NOT a real error: same sound,
+                                                                written two ways
+
+Takeaway: the hard part is deciding which vowels reduce, which depends on
+stress and on where the word comes from. Fixed rules handle that poorly, so
+this is where the learned models should do better.
+
+
+==============================================================================
+4. EFFECT OF THE DATA FIX (PR #4)
+==============================================================================
+
+Some WikiPron "US" entries used British transcriptions of the "go" vowel
+(ə ʊ instead of o ʊ). After normalizing them to US, dev WER dropped from
+40.01% to 38.98% and PER micro from 10.91% to 10.65%. All 164 ə -> o
+"errors" disappeared. Those were never eSpeak mistakes; the references were
+wrong. The new numbers are the fair ones.
+
+
+==============================================================================
+5. DRAFT "RULE-BASED METHOD" PARAGRAPH (rough, edit before using)
+==============================================================================
+
+Our rule-based baseline is eSpeak NG 1.52.0 with the en-us voice, run as
+`espeak-ng -v en-us --ipa` on each word. Its IPA output is converted to our
+39-phone set with a mapping table (ESPEAK_MAP) followed by the shared
+normalize_phones step; flaps and glottal stops map to t. It needs no
+training. On dev it reaches 38.98% WER and 10.65% PER (test: 40.15% / 10.84%),
+and on the harder CMUdict names set 46.32% / 12.50%. Errors are mostly
+unstressed vowels (i/ɪ, ə/ɪ, ə/æ), which rules can't reliably predict without
+knowing stress, while consonants are almost always correct.
+
+Credit: Ayan built the initial eSpeak baseline and the shared evaluator
+(evaluate.py). Lenny did data prep (including the British vowel fix) and
+finished the rule-based evaluation and analysis.
