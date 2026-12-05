@@ -1,0 +1,130 @@
+{
+  "split": "data/cmu_test.tsv",
+  "n_words": 90169,
+  "n_reference_rows": 95341,
+  "WER_pct": 46.32,
+  "word_accuracy_pct": 53.68,
+  "PER_micro_pct": 12.5,
+  "PER_macro_pct": 12.81,
+  "panphon_wfed_mean_per_word": 2.349,
+  "panphon_wfed_per_ref_phone": 0.345,
+  "output_phones": 615316,
+  "unmapped_phones": 250,
+  "unmapped_pct": 0.041,
+  "unmapped_counts": {
+    "x": 243,
+    "ɑ̃": 4,
+    "nʲ": 2,
+    "ɔ̃": 1
+  },
+  "unmapped_handling": "kept as-is in the prediction (so they count as errors)",
+  "top_substitutions_ref_to_pred": [
+    {
+      "ref": "i",
+      "pred": "ɪ",
+      "count": 4804
+    },
+    {
+      "ref": "ə",
+      "pred": "ɪ",
+      "count": 4286
+    },
+    {
+      "ref": "ɑ",
+      "pred": "æ",
+      "count": 3107
+    },
+    {
+      "ref": "ə",
+      "pred": "æ",
+      "count": 2499
+    },
+    {
+      "ref": "o",
+      "pred": "ɑ",
+      "count": 1643
+    },
+    {
+      "ref": "ɑ",
+      "pred": "ə",
+      "count": 1610
+    },
+    {
+      "ref": "ɚ",
+      "pred": "ɝ",
+      "count": 1322
+    },
+    {
+      "ref": "s",
+      "pred": "z",
+      "count": 1310
+    },
+    {
+      "ref": "ɪ",
+      "pred": "ɛ",
+      "count": 1281
+    },
+    {
+      "ref": "ɚ",
+      "pred": "ɹ",
+      "count": 1258
+    },
+    {
+      "ref": "ɛ",
+      "pred": "ɪ",
+      "count": 1251
+    },
+    {
+      "ref": "z",
+      "pred": "s",
+      "count": 1132
+    },
+    {
+      "ref": "ə",
+      "pred": "ɑ",
+      "count": 1101
+    },
+    {
+      "ref": "ɡ",
+      "pred": "dʒ",
+      "count": 986
+    },
+    {
+      "ref": "ə",
+      "pred": "ɛ",
+      "count": 983
+    }
+  ],
+  "top_deletions": {
+    "ʊ": 2744,
+    "ɪ": 1659,
+    "ɹ": 999,
+    "i": 834,
+    "ɛ": 474,
+    "a": 443,
+    "ə": 438,
+    "e": 286
+  },
+  "top_insertions": {
+    "a": 1799,
+    "e": 1772,
+    "o": 1079,
+    "j": 925,
+    "ɪ": 711,
+    "ɛ": 430,
+    "s": 414,
+    "ə": 379
+  },
+  "edit_totals": {
+    "sub": 56148,
+    "del": 9716,
+    "ins": 10917
+  },
+  "definitions": {
+    "WER": "% of words whose converted prediction matches none of the word's reference pronunciations",
+    "PER_micro": "sum over words of Levenshtein(pred, closest ref) / sum of closest-ref lengths",
+    "PER_macro": "mean over words of Levenshtein(pred, closest ref) / len(closest ref)",
+    "closest_ref": "reference with minimum edit distance to pred (ties: lower normalized PER)",
+    "panphon_wfed": "panphon weighted_feature_edit_distance(pred, closest ref); dʒ,tʃ,ɚ,ɝ mapped to d͡ʒ,t͡ʃ,ə˞,ɜ˞ for panphon"
+  }
+}

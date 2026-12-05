@@ -1,0 +1,10 @@
+{
+  "espeak_version": "eSpeak NG text-to-speech: 1.52.0  Data at: /opt/homebrew/Cellar/espeak-ng/1.52.0/share/espeak-ng-data",
+  "n_words": 7829,
+  "workers": 8,
+  "parallel_wall_s": 26.69,
+  "parallel_words_per_s": 293.3,
+  "sequential_sample_words": 500,
+  "sequential_wall_s": 4.63,
+  "sequential_words_per_s": 107.9
+}

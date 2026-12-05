@@ -1,3 +1,7 @@
 raw/
 __pycache__/
 .DS_Store
+.venv/
+# eSpeak outputs: commit metrics/timing JSON only
+espeak_baseline/espeak_raw_*.tsv
+espeak_baseline/espeak_*_predictions.tsv

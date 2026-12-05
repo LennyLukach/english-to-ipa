@@ -1,13 +1,13 @@
 {
-  "split": "/workspace/repo_zip/english-to-ipa-main/data/dev.tsv",
+  "split": "data/dev.tsv",
   "n_words": 7828,
-  "n_reference_rows": 10045,
-  "WER_pct": 40.01,
-  "word_accuracy_pct": 59.99,
-  "PER_micro_pct": 10.91,
-  "PER_macro_pct": 10.64,
-  "panphon_wfed_mean_per_word": 2.228,
-  "panphon_wfed_per_ref_phone": 0.3115,
+  "n_reference_rows": 10032,
+  "WER_pct": 38.98,
+  "word_accuracy_pct": 61.02,
+  "PER_micro_pct": 10.65,
+  "PER_macro_pct": 10.4,
+  "panphon_wfed_mean_per_word": 2.214,
+  "panphon_wfed_per_ref_phone": 0.3097,
   "output_phones": 55904,
   "unmapped_phones": 7,
   "unmapped_pct": 0.013,
@@ -25,7 +25,7 @@
     {
       "ref": "ə",
       "pred": "ɪ",
-      "count": 336
+      "count": 335
     },
     {
       "ref": "ə",
@@ -36,11 +36,6 @@
       "ref": "æ",
       "pred": "ə",
       "count": 168
-    },
-    {
-      "ref": "ə",
-      "pred": "o",
-      "count": 164
     },
     {
       "ref": "ɑ",
@@ -54,18 +49,28 @@
     },
     {
       "ref": "ə",
-      "pred": "ɑ",
-      "count": 121
-    },
-    {
-      "ref": "ə",
       "pred": "ʊ",
-      "count": 109
+      "count": 108
     },
     {
       "ref": "ɑ",
       "pred": "æ",
       "count": 107
+    },
+    {
+      "ref": "ə",
+      "pred": "ɑ",
+      "count": 96
+    },
+    {
+      "ref": "o",
+      "pred": "ə",
+      "count": 94
+    },
+    {
+      "ref": "o",
+      "pred": "ɑ",
+      "count": 94
     },
     {
       "ref": "ɪ",
@@ -86,19 +91,14 @@
       "ref": "ə",
       "pred": "ɛ",
       "count": 76
-    },
-    {
-      "ref": "s",
-      "pred": "z",
-      "count": 74
     }
   ],
   "top_deletions": {
     "ʊ": 203,
     "ɪ": 173,
-    "a": 112,
-    "i": 72,
-    "ə": 69,
+    "a": 113,
+    "i": 74,
+    "ə": 66,
     "ɹ": 55,
     "ɛ": 49,
     "e": 31
@@ -114,9 +114,9 @@
     "i": 31
   },
   "edit_totals": {
-    "sub": 4358,
-    "del": 907,
-    "ins": 839
+    "sub": 4212,
+    "del": 908,
+    "ins": 841
   },
   "definitions": {
     "WER": "% of words whose converted prediction matches none of the word's reference pronunciations",
