@@ -7,7 +7,8 @@ Outputs (in --out):
   graphemes.txt, phonemes.txt    vocabularies from train only
   stats.json                     dataset statistics
 
-what i used(lenny): python3 src/prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
+what i used(lenny), from the repo root:
+  python3 data/prep_data.py --wikipron data/raw/eng_latn_us_broad.tsv --cmudict data/raw/cmudict.dict --out data/processed/
 """
 
 import argparse
@@ -282,7 +283,7 @@ def main():
     )
     ap.add_argument("--wikipron", required=True)
     ap.add_argument("--cmudict", required=True)
-    ap.add_argument("--out", default="data/")
+    ap.add_argument("--out", default="data/processed/")
     ap.add_argument("--max_len", type=int, default=30)
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--keep_stress", action="store_true")

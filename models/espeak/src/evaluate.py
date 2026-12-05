@@ -1,5 +1,7 @@
 """Convert eSpeak NG IPA to the repo's 39-phone inventory and evaluate against a split.
-Usage: python evaluate.py --raw espeak_raw_dev.tsv --split <repo>/data/dev.tsv --repo <repo> --prefix dev"""
+Usage (from the repo root):
+  python models/espeak/src/evaluate.py --raw models/espeak/outputs/espeak_raw_dev.tsv --split data/processed/dev.tsv --repo . --prefix dev
+Writes espeak_<prefix>_metrics.json and espeak_<prefix>_predictions.tsv to models/espeak/outputs/."""
 import argparse, json, sys
 from collections import Counter
 sys.dont_write_bytecode = True  # never write __pycache__ into the (read-only) repo snapshot
@@ -11,7 +13,7 @@ ap.add_argument("--raw", required=True); ap.add_argument("--split", required=Tru
 ap.add_argument("--repo", required=True); ap.add_argument("--prefix", default="dev")
 a = ap.parse_args()
 sys.path.insert(0, a.repo)
-from src.prep_data import normalize_phones, INVENTORY  # shared repo normalization
+from data.prep_data import normalize_phones, INVENTORY  # shared repo normalization
 
 STRIP = {"ˈ", "ˌ", "ː", "͡", "‿", "."}  # stress, length, tie, linking, syllable marks
 # Explicit eSpeak-token -> repo-phone(s) table, applied BEFORE the repo's normalize_phones
@@ -93,8 +95,10 @@ m = {
 }
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(HERE, f"espeak_{a.prefix}_predictions.tsv"), "w", encoding="utf-8") as f:
+OUT = os.path.join(os.path.dirname(HERE), "outputs")  # models/espeak/outputs/
+os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, f"espeak_{a.prefix}_predictions.tsv"), "w", encoding="utf-8") as f:
     f.write("word\tespeak_raw\tpred\treferences\tcorrect\tedits_to_closest\tclosest_ref_len\tpanphon_wfed\n")
     for r in rows: f.write("\t".join(map(str, r)) + "\n")
-json.dump(m, open(os.path.join(HERE, f"espeak_{a.prefix}_metrics.json"), "w"), ensure_ascii=False, indent=2)
+json.dump(m, open(os.path.join(OUT, f"espeak_{a.prefix}_metrics.json"), "w"), ensure_ascii=False, indent=2)
 print(json.dumps({k: v for k, v in m.items() if k != "definitions"}, ensure_ascii=False, indent=1))

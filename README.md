@@ -4,21 +4,36 @@ Given an English word, predict its pronunciation as a sequence of IPA phones.
 
 Grapheme-to-phoneme conversion for US English. Team: Lenny Lukach (data + rule-based), Ayan Chandra (neural), Marselis Singh (n-gram / Phonetisaurus).
 
+## Repo layout
+
+```
+data/
+  prep_data.py      builds the splits from the raw dictionaries
+  processed/        the splits every model trains and evaluates on
+  raw/              downloaded WikiPron + CMUdict (gitignored, see below)
+models/
+  espeak/           rule-based model (eSpeak NG) and the shared scorer
+    src/            code
+    outputs/        metrics, timing, predictions
+    writeup/        report notes
+checkin_notes/      data-prep notes for the report
+```
+
 ## Data
 
-Rebuild the splits from scratch:
+Rebuild the splits from scratch (from the repo root):
 
 ```bash
-mkdir -p raw && cd raw
+mkdir -p data/raw && cd data/raw
 curl -LO https://raw.githubusercontent.com/CUNY-CL/wikipron/master/data/scrape/tsv/eng_latn_us_broad.tsv
 curl -LO https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict
-cd ..
-python3 src/prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
+cd ../..
+python3 data/prep_data.py --wikipron data/raw/eng_latn_us_broad.tsv --cmudict data/raw/cmudict.dict --out data/processed/
 ```
 
 Python 3.9+, standard library only. Seed 4120. Output is deterministic.
 
-### Files in `data/`
+### Files in `data/processed/`
 
 | File | Contents |
 |---|---|
@@ -40,13 +55,13 @@ Format: `word<TAB>space-separated phones`, one row per pronunciation. A word wit
 - WikiPron pronunciations with phones outside the inventory (`ɾ`, `ʔ`, `x`, nasal vowels, …) are dropped (1,226 rows). If that leaves a word with no pronunciation, the word is dropped too.
 - Words: lowercased, letters plus internal `'`/`-` only, ≤ 30 chars.
 
-Mapping your model's output (or eSpeak's) into this inventory? Use `normalize_phones` (`from src.prep_data import normalize_phones`, run from the repo root), so every system goes through the same normalization.
+Mapping your model's output (or eSpeak's) into this inventory? Use `normalize_phones` (`from data.prep_data import normalize_phones`, run from the repo root), so every system goes through the same normalization.
 
 **Stress:** WikiPron's US broad transcriptions contain no stress marks, so the WikiPron splits are stress-free either way. `--keep_stress` only adds stress to `cmu_test.tsv`.
 
 ### Evaluation
 
-A word can have several valid pronunciations. A prediction counts as correct (for WER) if it matches **any** reference. PER uses the **closest** reference.
+A word can have several valid pronunciations. A prediction counts as correct (for WER) if it matches **any** reference. PER uses the **closest** reference. Score every model with `models/espeak/src/evaluate.py` (see `models/espeak/README.md`).
 
 ## Dataset stats (from `stats.json`)
 

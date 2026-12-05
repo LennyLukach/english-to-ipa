@@ -2,13 +2,13 @@ CHECK-IN NOTES: RULE-BASED METHOD (eSpeak NG)
 CS4120 G2P project (Lenny, Ayan, Marselis)
 
 What this file is: a quick draft of the rule-based results and what they mean,
-for the final report. Numbers come from espeak_baseline/espeak_<split>_metrics.json
-and espeak_raw_<split>_timing.json. To regenerate (from the repo root, venv with
+for the final report. Numbers come from models/espeak/outputs/espeak_<split>_metrics.json
+and espeak_raw_<split>_timing.json in the same folder. To regenerate (from the repo root, venv with
 rapidfuzz + panphon, espeak-ng installed):
 
   for s in dev test cmu_test; do
-    python espeak_baseline/run_espeak.py --split data/$s.tsv --out espeak_baseline/espeak_raw_$s.tsv
-    python espeak_baseline/evaluate.py --raw espeak_baseline/espeak_raw_$s.tsv --split data/$s.tsv --repo . --prefix $s
+    python models/espeak/src/run_espeak.py --split data/processed/$s.tsv --out models/espeak/outputs/espeak_raw_$s.tsv
+    python models/espeak/src/evaluate.py --raw models/espeak/outputs/espeak_raw_$s.tsv --split data/processed/$s.tsv --repo . --prefix $s
   done
 
 
@@ -37,8 +37,9 @@ THE SHORT VERSION
 
   Training time: 0 (no training).
   Inference: ~295 words/sec with 8 parallel workers, ~110 words/sec one at a
-  time. (Measured while the machine was busy; an earlier run got 500-1,300
-  words/sec. Most of the cost is starting one espeak-ng process per word.)
+  time, on Lenny's Mac (a repeat run gave the same speed). Ayan's earlier
+  run on another computer got 500-1,300 words/sec. Most of the cost is
+  starting one espeak-ng process per word.
 
 
 ==============================================================================

@@ -1,122 +1,122 @@
 {
-  "split": "data/dev.tsv",
-  "n_words": 7828,
-  "n_reference_rows": 10032,
-  "WER_pct": 38.98,
-  "word_accuracy_pct": 61.02,
-  "PER_micro_pct": 10.65,
-  "PER_macro_pct": 10.4,
-  "panphon_wfed_mean_per_word": 2.214,
-  "panphon_wfed_per_ref_phone": 0.3097,
-  "output_phones": 55904,
-  "unmapped_phones": 7,
-  "unmapped_pct": 0.013,
+  "split": "data/processed/test.tsv",
+  "n_words": 7829,
+  "n_reference_rows": 10120,
+  "WER_pct": 40.15,
+  "word_accuracy_pct": 59.85,
+  "PER_micro_pct": 10.84,
+  "PER_macro_pct": 10.42,
+  "panphon_wfed_mean_per_word": 2.212,
+  "panphon_wfed_per_ref_phone": 0.3095,
+  "output_phones": 55865,
+  "unmapped_phones": 2,
+  "unmapped_pct": 0.004,
   "unmapped_counts": {
-    "x": 6,
-    "ɑ̃": 1
+    "ç": 1,
+    "x": 1
   },
   "unmapped_handling": "kept as-is in the prediction (so they count as errors)",
   "top_substitutions_ref_to_pred": [
     {
       "ref": "i",
       "pred": "ɪ",
-      "count": 366
+      "count": 420
     },
     {
       "ref": "ə",
       "pred": "ɪ",
-      "count": 335
+      "count": 362
     },
     {
       "ref": "ə",
       "pred": "æ",
-      "count": 202
+      "count": 228
     },
     {
       "ref": "æ",
       "pred": "ə",
-      "count": 168
-    },
-    {
-      "ref": "ɑ",
-      "pred": "ə",
-      "count": 134
+      "count": 157
     },
     {
       "ref": "ɚ",
       "pred": "ɹ",
-      "count": 131
+      "count": 152
     },
     {
-      "ref": "ə",
-      "pred": "ʊ",
-      "count": 108
+      "ref": "ɑ",
+      "pred": "ə",
+      "count": 139
     },
     {
       "ref": "ɑ",
       "pred": "æ",
-      "count": 107
+      "count": 122
+    },
+    {
+      "ref": "o",
+      "pred": "ɑ",
+      "count": 111
     },
     {
       "ref": "ə",
       "pred": "ɑ",
-      "count": 96
-    },
-    {
-      "ref": "o",
-      "pred": "ə",
-      "count": 94
-    },
-    {
-      "ref": "o",
-      "pred": "ɑ",
-      "count": 94
+      "count": 105
     },
     {
       "ref": "ɪ",
       "pred": "i",
-      "count": 91
+      "count": 99
+    },
+    {
+      "ref": "z",
+      "pred": "s",
+      "count": 89
+    },
+    {
+      "ref": "ə",
+      "pred": "ʊ",
+      "count": 85
+    },
+    {
+      "ref": "o",
+      "pred": "ə",
+      "count": 81
     },
     {
       "ref": "ɪ",
       "pred": "ɛ",
-      "count": 88
+      "count": 78
     },
     {
-      "ref": "ɛ",
-      "pred": "ɪ",
-      "count": 80
-    },
-    {
-      "ref": "ə",
-      "pred": "ɛ",
-      "count": 76
+      "ref": "s",
+      "pred": "z",
+      "count": 77
     }
   ],
   "top_deletions": {
-    "ʊ": 203,
-    "ɪ": 173,
-    "a": 113,
-    "i": 74,
-    "ə": 66,
-    "ɹ": 55,
-    "ɛ": 49,
-    "e": 31
+    "ʊ": 211,
+    "ɪ": 146,
+    "a": 130,
+    "i": 67,
+    "ə": 67,
+    "ɹ": 56,
+    "ɛ": 50,
+    "e": 33
   },
   "top_insertions": {
-    "a": 144,
-    "o": 108,
-    "e": 89,
-    "j": 60,
-    "ɪ": 57,
+    "a": 146,
+    "e": 124,
+    "o": 107,
+    "j": 56,
+    "ɪ": 47,
+    "ə": 37,
     "ɛ": 35,
-    "ə": 33,
-    "i": 31
+    "s": 25
   },
   "edit_totals": {
-    "sub": 4212,
-    "del": 908,
-    "ins": 841
+    "sub": 4342,
+    "del": 907,
+    "ins": 818
   },
   "definitions": {
     "WER": "% of words whose converted prediction matches none of the word's reference pronunciations",

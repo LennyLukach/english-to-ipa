@@ -5,10 +5,10 @@ What this file is: everything about our data that's useful for the check-in
 writeup and the TA meeting. Section 1 is a draft you can paste into the report.
 The rest is background, explained in plain language.
 
-All numbers come from data/stats.json. To regenerate them, run this from the
+All numbers come from data/processed/stats.json. To regenerate them, run this from the
 repo root:
 
-  python3 src/prep_data.py --wikipron raw/eng_latn_us_broad.tsv --cmudict raw/cmudict.dict --out data/
+  python3 data/prep_data.py --wikipron data/raw/eng_latn_us_broad.tsv --cmudict data/raw/cmudict.dict --out data/processed/
 
 
 ==============================================================================
@@ -260,7 +260,7 @@ Experiments (how we'll score models)
   * Also planned: PanPhon distance (gives partial credit for "close" sounds,
     like p vs b), prediction speed, and training time.
   * Every model's output goes through the same cleanup function
-    (normalize_phones in src/prep_data.py) before scoring.
+    (normalize_phones in data/prep_data.py) before scoring.
   * Tune on dev, run test once at the very end, report cmu_test as a
     robustness check.
 
