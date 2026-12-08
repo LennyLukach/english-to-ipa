@@ -1,0 +1,12 @@
+{
+  "split": "data/processed/dev.tsv",
+  "n_words": 7828,
+  "setting": "zero-shot",
+  "model": "Qwen/Qwen3-8B",
+  "backend": "vllm 0.35.0",
+  "gpu": "2x Tesla T4",
+  "model_load_s": 119.6,
+  "inference_s": 312.1,
+  "words_per_s": 25.1,
+  "training_time_s": 0
+}

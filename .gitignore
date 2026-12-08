@@ -6,3 +6,7 @@ __pycache__/
 # eSpeak outputs: commit metrics/timing JSON only
 models/espeak/outputs/espeak_raw_*.tsv
 models/espeak/outputs/espeak_*_predictions.tsv
+# LLM outputs: commit raw TSVs (need a GPU to regenerate) + metrics/timing JSON
+models/llm/outputs/llm_*_predictions.tsv
+models/llm/kaggle_dataset/
+models/llm/kaggle_out/
