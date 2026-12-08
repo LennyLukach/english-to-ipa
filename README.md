@@ -2,7 +2,7 @@
 
 Given an English word, predict its pronunciation as a sequence of IPA phones.
 
-Grapheme-to-phoneme conversion for US English. Team: Lenny Lukach (data + rule-based), Ayan Chandra (neural), Marselis Singh (n-gram / Phonetisaurus).
+Grapheme-to-phoneme conversion for US English. Team: Lenny Lukach (data, rule-based, zero-shot LLM), Ayan Chandra (neural).
 
 ## Repo layout
 
@@ -13,6 +13,7 @@ data/
   raw/              downloaded WikiPron + CMUdict (gitignored, see below)
 models/
   espeak/           rule-based model (eSpeak NG) and the shared scorer
+  llm/              zero-shot LLM model (Qwen3-8B, run on Kaggle)
     src/            code
     outputs/        metrics, timing, predictions
     writeup/        report notes

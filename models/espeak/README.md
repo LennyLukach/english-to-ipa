@@ -24,7 +24,7 @@ for s in dev test cmu_test; do
 done
 ```
 
-To score another model, save its output as `word<TAB>prediction` and run `evaluate.py` on it.
+To score another model, save its output as `word<TAB>prediction` and run `evaluate.py` on it with `--outdir models/<name>/outputs --name <name>` so the results land in that model's folder (see `models/llm/README.md`).
 
 ## Results (eSpeak NG 1.52.0)
 
@@ -44,4 +44,4 @@ To score another model, save its output as `word<TAB>prediction` and run `evalua
 - Most mistakes are vowels in unstressed syllables, like "i" vs "ɪ" or "ə" vs "ɪ". Consonants are almost always right.
 - Some "US" WikiPron entries used the British "go" vowel (ə ʊ). This is now fixed in `data/prep_data.py` (PR #4), which lowered dev WER from 40.0% to 39.0%.
 
-See `writeup/checkin_rule_based_notes.txt` for the full breakdown.
+See `writeup/rule_based_notes.txt` for the full breakdown.

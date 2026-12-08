@@ -1,0 +1,15 @@
+{
+  "id": "lennylukach/english-to-ipa-zero-shot-llm",
+  "title": "english-to-ipa zero-shot LLM",
+  "code_file": "kaggle_run.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "lennylukach/english-to-ipa-g2p-bundle"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

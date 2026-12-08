@@ -1,0 +1,113 @@
+NOTES: ZERO-SHOT LLM MODEL (Qwen3-8B)
+CS4120 G2P project. Replaces the n-gram model (Marselis is out of the project).
+
+Numbers come from models/llm/outputs/llm_<split>_metrics.json and llm_raw_<split>_timing.json.
+Scored with the shared models/espeak/src/evaluate.py, the same as every model.
+
+
+==============================================================================
+THE SHORT VERSION
+==============================================================================
+
+  * An off-the-shelf LLM (Qwen3-8B, open weights, free Kaggle GPU) is asked to
+    transcribe each word into our 39 phones. Instructions only: no examples,
+    no training, no prompt tuning.
+  * It does badly: about 9% of words are exactly right (WER ~91%), versus
+    about 61% for eSpeak.
+  * Three failure types: (1) wrong vowels, (2) ignoring the phone format
+    (gluing phones together, using symbols outside our set), and (3) getting
+    stuck repeating itself (~13% of words).
+  * Takeaway: a general-purpose 8B model "knows about" pronunciation but can't
+    reliably produce our exact transcription format zero-shot. Hand-written
+    rules (eSpeak) and trained models are far better at this task.
+
+
+==============================================================================
+1. SETUP
+==============================================================================
+
+  Model:      Qwen/Qwen3-8B (Apache-2.0), fp16, vLLM 0.35.0, 2x Tesla T4 (Kaggle)
+  Prompt:     system message = task + the 39 phones + our conventions
+              (diphthongs as two phones, tʃ/dʒ as one, ɚ/ɝ, no stress);
+              user message = the word. See models/llm/src/prompts.py.
+  Decoding:   greedy (temperature 0), max 64 new tokens, thinking mode off,
+              one word per prompt.
+  Cleanup:    keep the first line, strip / [ ], then the same convert() ->
+              normalize_phones step used for eSpeak. Out-of-inventory phones
+              are kept and count as errors.
+  Training:   none (0 s).
+
+
+==============================================================================
+2. RESULTS
+==============================================================================
+
+  Split      Words    WER      PER micro  PER macro  PanPhon/ref  Out-of-inv.
+  --------   ------   ------   ---------  ---------  -----------  -----------
+  dev         7,828   91.19%   94.37%     90.93%     5.03         6.96%
+  test        7,829   90.75%   94.68%     91.11%     5.04         6.13%
+  cmu_test   90,169   90.07%   75.43%     75.57%     3.57         6.72%
+
+  eSpeak:    dev 38.98% / 10.65%, test 40.15% / 10.84%, cmu_test 46.32% / 12.50%
+             (WER / PER micro)
+
+  Speed: ~25 words/s (dev, test), ~28 words/s (cmu_test) on 2x T4, inference
+  only. All three splits took ~64 min of GPU inference plus ~1-2 min of model
+  loading per run. eSpeak: ~295 words/s on a laptop CPU.
+
+  Why PER can be above 90%: PER = edits / reference length. When the model
+  loops and writes 30+ phones for a 7-phone word, the insertions alone can
+  exceed the reference length.
+
+
+==============================================================================
+3. ERROR ANALYSIS (dev)
+==============================================================================
+
+  Edit totals: 29,602 insertions, 13,695 substitutions, 9,416 deletions
+  (eSpeak: 841 / 4,212 / 908).
+
+  a) Runaway repetition: 1,005 of 7,828 words (12.8%; 7.6% on cmu_test).
+     The model repeats a pattern until it hits the 64-token limit:
+       papyri    -> p ə p ə r ɪ ə ɪ ɚ i ə r ɪ ə ɪ ɚ i ə r ɪ ə ɪ ɚ i ...
+       dissipate -> d ɪ s ɪ p ə t əɪ ə t ə ɪ ə t ə ɪ ə t ə ɪ ...
+     This accounts for most insertions (top inserted: ə 9,100, ɪ 7,179, ɚ 2,588).
+     Without these words: WER 89.9%, PER micro 48.6%.
+
+  b) Format violations: 6-7% of output phones are outside the inventory.
+     Top on dev: əʊ 882, əɪ 452 (British-style diphthongs, despite the prompt
+     listing a ʊ / e ɪ / o ʊ), ɜr 143, and glued syllables like ɪn 125,
+     tɪ 118, st 94, ɪk 82. Example: checkpoint -> "tʃɛk pɔɪnt".
+
+  c) Wrong vowels, even in short, common words:
+       Error (ref -> LLM)  Count     Example
+       i -> ɪ               603      (same top error as eSpeak, 366)
+       æ -> ɑ               494      accend -> ɑ k s ə n d
+       æ -> ə               469      sapling -> s ə p l ɪ ŋ
+       ɑ -> ə               382
+       o -> ə               300
+       e -> ə               288
+     The model also makes consonant errors that eSpeak never makes:
+       motherhood -> m ə θ ɚ h ʊ d ə d (θ for ð, extra syllable)
+       obtuse     -> ɑ b t s ʊ z
+
+  Compared with eSpeak: eSpeak's errors are near-misses on unstressed vowels
+  (PanPhon 0.31 per phone). The LLM's are much larger (PanPhon ~5 per phone),
+  because whole segments are added, dropped or garbled.
+
+
+==============================================================================
+4. CAVEATS
+==============================================================================
+
+  * Possible contamination: Qwen was likely pretrained on text that includes
+    Wiktionary and CMUdict. Even so, it doesn't reproduce our format, so it
+    gains little from that.
+  * No tuning, by design (the professor's suggestion was a simple, untuned
+    model). A repetition penalty, few-shot examples, constrained decoding to
+    the 39 phones, or a larger model would likely help a lot, but each of
+    those is tuning and wasn't done.
+  * cmu_test has a lower PER (75%) than dev/test (94%) mainly because fewer
+    of its outputs loop (7.6% vs 12.8%). Its words are only slightly shorter
+    (6.8 vs 7.1 reference phones on average), so it's not clear why. WER is
+    ~90% on all splits, so the model is not better on it overall.

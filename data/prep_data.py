@@ -18,6 +18,7 @@ import random
 import re
 import statistics
 import unicodedata
+import os
 from collections import Counter, OrderedDict
 
 SEED = 4120
@@ -289,8 +290,6 @@ def main():
     ap.add_argument("--keep_stress", action="store_true")
     ap.add_argument("--keep_length", action="store_true")
     args = ap.parse_args()
-
-    import os
 
     os.makedirs(args.out, exist_ok=True)
     drops = Counter()
