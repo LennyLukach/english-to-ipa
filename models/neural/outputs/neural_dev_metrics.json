@@ -1,0 +1,125 @@
+{
+  "split": "data/processed/dev.tsv",
+  "n_words": 7828,
+  "n_reference_rows": 10032,
+  "WER_pct": 33.92,
+  "word_accuracy_pct": 66.08,
+  "PER_micro_pct": 8.57,
+  "PER_macro_pct": 8.91,
+  "panphon_wfed_mean_per_word": 1.872,
+  "panphon_wfed_per_ref_phone": 0.2619,
+  "output_phones": 55890,
+  "unmapped_phones": 0,
+  "unmapped_pct": 0.0,
+  "unmapped_counts": {},
+  "unmapped_handling": "kept as-is in the prediction (so they count as errors)",
+  "top_substitutions_ref_to_pred": [
+    {
+      "ref": "ə",
+      "pred": "ɪ",
+      "count": 225
+    },
+    {
+      "ref": "i",
+      "pred": "ɪ",
+      "count": 151
+    },
+    {
+      "ref": "ɪ",
+      "pred": "ə",
+      "count": 129
+    },
+    {
+      "ref": "ɪ",
+      "pred": "i",
+      "count": 119
+    },
+    {
+      "ref": "ɑ",
+      "pred": "ə",
+      "count": 105
+    },
+    {
+      "ref": "æ",
+      "pred": "ə",
+      "count": 97
+    },
+    {
+      "ref": "ɚ",
+      "pred": "ɹ",
+      "count": 93
+    },
+    {
+      "ref": "ə",
+      "pred": "æ",
+      "count": 89
+    },
+    {
+      "ref": "ə",
+      "pred": "ʊ",
+      "count": 80
+    },
+    {
+      "ref": "o",
+      "pred": "ə",
+      "count": 71
+    },
+    {
+      "ref": "ə",
+      "pred": "ɑ",
+      "count": 65
+    },
+    {
+      "ref": "ɑ",
+      "pred": "æ",
+      "count": 62
+    },
+    {
+      "ref": "z",
+      "pred": "s",
+      "count": 54
+    },
+    {
+      "ref": "ɛ",
+      "pred": "ə",
+      "count": 50
+    },
+    {
+      "ref": "ə",
+      "pred": "ɛ",
+      "count": 47
+    }
+  ],
+  "top_deletions": {
+    "ɪ": 180,
+    "ʊ": 128,
+    "ɹ": 78,
+    "a": 66,
+    "ə": 56,
+    "i": 53,
+    "j": 32,
+    "e": 23
+  },
+  "top_insertions": {
+    "o": 127,
+    "e": 122,
+    "a": 116,
+    "ɛ": 34,
+    "j": 32,
+    "ə": 29,
+    "ɪ": 27,
+    "i": 26
+  },
+  "edit_totals": {
+    "sub": 3277,
+    "del": 787,
+    "ins": 729
+  },
+  "definitions": {
+    "WER": "% of words whose converted prediction matches none of the word's reference pronunciations",
+    "PER_micro": "sum over words of Levenshtein(pred, closest ref) / sum of closest-ref lengths",
+    "PER_macro": "mean over words of Levenshtein(pred, closest ref) / len(closest ref)",
+    "closest_ref": "reference with minimum edit distance to pred (ties: lower normalized PER)",
+    "panphon_wfed": "panphon weighted_feature_edit_distance(pred, closest ref); dʒ,tʃ,ɚ,ɝ mapped to d͡ʒ,t͡ʃ,ə˞,ɜ˞ for panphon"
+  }
+}
