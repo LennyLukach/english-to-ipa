@@ -1,0 +1,3 @@
+outputs/neural_*_predictions_raw.tsv
+outputs/neural_*_scored.tsv
+__pycache__/
