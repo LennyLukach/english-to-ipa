@@ -1,27 +1,131 @@
 # english-to-ipa
 
-Given an English word, predict its pronunciation as a sequence of IPA phones.
+Grapheme-to-phoneme conversion for US English.
 
-Grapheme-to-phoneme conversion for US English. Team: Lenny Lukach (data + rule-based), Ayan Chandra (neural), Marselis Singh (n-gram / Phonetisaurus).
+Given an English word, predict its pronunciation as a sequence of IPA phones. For example, `cat` becomes `k æ t`.
 
-## Repo layout
+Team: Ayan Chandra and Lenny Lukach.
+**Team change:** Our third team member, Marselis Singh took a leave of absence before starting his part, a Phonetisaurus n-gram model. With the professor's approval, we replaced it with a simpler zero-shot LLM method.
+
+We compare three models:
+
+1. **eSpeak NG**: an existing rule-based tool.
+2. **Neural**: a model we trained that reads a word letter by letter and writes out its sounds.
+3. **LLM**: Qwen3-8B, asked for each pronunciation with no training or examples.
+
+All three are graded by the same script, `models/espeak/src/evaluate.py`.
+
+## How to run it
+
+Run every command from the main folder of the repo. The data, the trained neural model, and the LLM's answers are already in the repo, so you don't need to download data or train anything. Everything runs on a normal laptop CPU in about 10 minutes.
+
+**Step 1: Set up.** Use Python 3.9 to 3.12. On Python 3.13, `panphon` may fail to install.
+
+```bash
+git clone https://github.com/LennyLukach/english-to-ipa.git
+cd english-to-ipa
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+brew install espeak-ng            # on Linux: sudo apt-get install espeak-ng
+```
+
+**Step 2: eSpeak** This runs and grades eSpeak on every word.
+
+```bash
+for s in dev test cmu_test; do
+  python models/espeak/src/run_espeak.py --split data/processed/$s.tsv --out models/espeak/outputs/espeak_raw_$s.tsv
+  python models/espeak/src/evaluate.py --raw models/espeak/outputs/espeak_raw_$s.tsv --split data/processed/$s.tsv --repo . --prefix $s
+done
+```
+
+**Step 3: Neural model** This uses the saved model in `models/neural/outputs/best.pt` to predict every word, then grades it.
+
+```bash
+for s in dev test cmu_test; do
+  python models/neural/src/predict.py --split data/processed/$s.tsv
+  python models/neural/src/score.py --split $s
+done
+```
+
+**Step 4: LLM** This grades the LLM answers saved in `models/llm/outputs/`.
+
+```bash
+for s in dev test cmu_test; do
+  python models/espeak/src/evaluate.py --raw models/llm/outputs/llm_raw_$s.tsv \
+    --split data/processed/$s.tsv --repo . --prefix $s --outdir models/llm/outputs --name llm
+done
+```
+
+Each step prints its scores and saves them to `models/<model>/outputs/<model>_<split>_metrics.json`. They should match the table below. Speeds will differ on your machine.
+
+## Results
+
+Lower is better for every score.
+
+| Split | Model | WER | PER | Feature distance |
+|---|---|---:|---:|---:|
+| dev | eSpeak NG | 38.98% | 10.65% | 0.31 |
+| dev | Neural | 33.92% | 8.57% | 0.26 |
+| dev | LLM | 91.19% | 94.37% | 5.03 |
+| test | eSpeak NG | 40.15% | 10.84% | 0.31 |
+| test | Neural | 35.27% | 8.75% | 0.26 |
+| test | LLM | 90.75% | 94.68% | 5.04 |
+| cmu_test | eSpeak NG | 46.32% | 12.50% | 0.35 |
+| cmu_test | Neural | 47.65% | 13.03% | 0.39 |
+| cmu_test | LLM | 90.07% | 75.43% | 3.57 |
+
+What the scores mean:
+
+- **WER (word error rate):** the percent of words with at least one wrong sound. A word counts as right if it matches any of its accepted pronunciations.
+- **PER (phone error rate):** the percent of sounds that are wrong (added, missing, or swapped), compared with the closest accepted pronunciation.
+- **Feature distance:** how far off the wrong sounds are, using PanPhon. A small number means the mistakes are close, like one vowel swapped for a similar vowel.
+
+Speed:
+
+- eSpeak NG: about 300 words per second using 8 processes, or about 110 one word at a time, on a MacBook Pro CPU.
+- Neural: about 4,500 to 13,900 words per second in batches, or 128 to 165 one word at a time, on a MacBook Pro GPU. Training took about 34 minutes.
+- LLM: about 25 to 28 words per second on two Tesla T4 GPUs on Kaggle. No training.
+
+## Rerunning the slow parts (optional)
+
+- **Retrain the neural model** (about 34 minutes): `python models/neural/src/train.py --out_dir models/neural/new_run`. Using a new folder keeps the saved model safe. See `models/neural/README.md`.
+- **Rerun the LLM:** this needs a GPU and Kaggle. The steps are in `models/llm/README.md` and the extra packages are in `requirements-llm.txt`.
+- **Rebuild the data:** see the Data section below.
+
+## What's in the repo
 
 ```
 data/
-  prep_data.py      builds the splits from the raw dictionaries
-  processed/        the splits every model trains and evaluates on
-  raw/              downloaded WikiPron + CMUdict (gitignored, see below)
+  prep_data.py        builds the data splits from the raw dictionaries
+  processed/          the data splits every model uses
 models/
-  espeak/           rule-based model (eSpeak NG) and the shared scorer
-    src/            code
-    outputs/        metrics, timing, predictions
-    writeup/        report notes
-checkin_notes/      data-prep notes for the report
+  espeak/             eSpeak model and the shared grading script
+  neural/             neural model (saved model in outputs/best.pt)
+  llm/                LLM model (run on Kaggle)
+  each model has:
+    src/              code
+    outputs/          scores, timing, and predictions
+requirements.txt      packages needed to run steps 1 to 4
+requirements-llm.txt  extra packages, only for rerunning the LLM
 ```
 
 ## Data
 
-Rebuild the splits from scratch (from the repo root):
+We use two pronunciation dictionaries:
+
+- **WikiPron** (US English): split by word into train (80%), dev (10%), and test (10%). Every pronunciation of a word stays in the same split.
+- **CMUdict**: we keep only words that are not in WikiPron. This is `cmu_test`, a harder test set made up mostly of names and rare words.
+
+| Split | Words | Pronunciations |
+|---|---:|---:|
+| train | 62,624 | 81,278 |
+| dev | 7,828 | 10,032 |
+| test | 7,829 | 10,120 |
+| cmu_test | 90,169 | 95,341 |
+
+Each file has one pronunciation per line, in the form `word<TAB>sounds separated by spaces`. 22.1% of WikiPron words have more than one accepted pronunciation.
+
+To rebuild the splits from scratch:
 
 ```bash
 mkdir -p data/raw && cd data/raw
@@ -31,48 +135,13 @@ cd ../..
 python3 data/prep_data.py --wikipron data/raw/eng_latn_us_broad.tsv --cmudict data/raw/cmudict.dict --out data/processed/
 ```
 
-Python 3.9+, standard library only. Seed 4120. Output is deterministic.
+### How sounds are written
 
-### Files in `data/processed/`
+All models use the same set of 39 American English sounds, with no stress marks:
 
-| File | Contents |
-|---|---|
-| `train.tsv` / `dev.tsv` / `test.tsv` | WikiPron, 80/10/10 split **by word** (all pronunciations of a word stay in one split) |
-| `cmu_test.tsv` | CMUdict words not in WikiPron: out-of-domain robustness set |
-| `graphemes.txt`, `phonemes.txt` | Vocabularies, built from train only |
-| `stats.json` | Everything below and more |
+`a b d dʒ e f h i j k l m n o p s t tʃ u v w z æ ð ŋ ɑ ɔ ə ɚ ɛ ɝ ɡ ɪ ɹ ʃ ʊ ʌ ʒ θ`
 
-Format: `word<TAB>space-separated phones`, one row per pronunciation. A word with 3 pronunciations has 3 rows.
-
-### Conventions (all models must use these)
-
-- **39 phones**, General American, no stress, no length: `a b d dʒ e f h i j k l m n o p s t tʃ u v w z æ ð ŋ ɑ ɔ ə ɚ ɛ ɝ ɡ ɪ ɹ ʃ ʊ ʌ ʒ θ`
-- Diphthongs are **two phones**: `a ɪ`, `a ʊ`, `e ɪ`, `o ʊ`, `ɔ ɪ`. Affricates are **one**: `tʃ`, `dʒ`.
-- Unstressed r-colored schwa is `ɚ` and stressed is `ɝ`. `ə ɹ` is rewritten to `ɚ`, matching CMUdict.
-- Syllabic consonants are schwa + consonant: `l̩` → `ə l`.
-- `ɒ` → `ɑ`, `ɜ` → `ɝ`. Before r, `o`/`e` → `ɔ`/`ɛ`.
-- British diphthongs in WikiPron's US file are mapped to US: `ə ʊ` → `o ʊ` (go), `ʌ ɪ` → `a ɪ` (my).
-- WikiPron pronunciations with phones outside the inventory (`ɾ`, `ʔ`, `x`, nasal vowels, …) are dropped (1,226 rows). If that leaves a word with no pronunciation, the word is dropped too.
-- Words: lowercased, letters plus internal `'`/`-` only, ≤ 30 chars.
-
-Mapping your model's output (or eSpeak's) into this inventory? Use `normalize_phones` (`from data.prep_data import normalize_phones`, run from the repo root), so every system goes through the same normalization.
-
-**Stress:** WikiPron's US broad transcriptions contain no stress marks, so the WikiPron splits are stress-free either way. `--keep_stress` only adds stress to `cmu_test.tsv`.
-
-### Evaluation
-
-A word can have several valid pronunciations. A prediction counts as correct (for WER) if it matches **any** reference. PER uses the **closest** reference. Score every model with `models/espeak/src/evaluate.py` (see `models/espeak/README.md`).
-
-## Dataset stats (from `stats.json`)
-
-| | Words | Rows |
-|---|---:|---:|
-| train | 62,624 | 81,278 |
-| dev | 7,828 | 10,032 |
-| test | 7,829 | 10,120 |
-| cmu_test | 90,169 | 95,341 |
-
-- 22.1% of WikiPron words have more than one pronunciation (mean 1.30, max 24).
-- Word length: mean 7.8 chars. Pronunciation length: mean 7.1 phones.
-- No phones appear in dev/test that are absent from train.
-- CMUdict vs WikiPron: 81.5% of the 34,943 shared words have at least one identical pronunciation. Most remaining disagreements are reduced vowels (`ə`↔`ɪ`) and cot/caught (`ɔ`↔`ɑ`), which are real variation, not formatting problems.
+- Two-part vowels are written as two sounds, for example `a ɪ` in "my" and `o ʊ` in "go".
+- `tʃ` (as in "church") and `dʒ` (as in "judge") count as one sound.
+- A few British-style vowels in WikiPron are changed to the American version. Pronunciations with sounds outside this list are dropped (1,226 of them).
+- Every model's output goes through the same cleanup function, `normalize_phones` in `data/prep_data.py`, so they are all graded the same way.

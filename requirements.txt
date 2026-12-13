@@ -1,0 +1,4 @@
+# Scoring (all models) and the neural model. Python 3.9-3.12 recommended.
+torch>=2.2
+rapidfuzz==3.14.6
+panphon>=0.21

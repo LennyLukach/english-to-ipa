@@ -1,13 +1,12 @@
 {
   "model": "neural seq2seq",
-  "device": "cpu",
-  "torch_threads": 8,
+  "device": "mps",
+  "torch_threads": 10,
   "n_words": 90169,
-  "beam": 1,
   "batch_size": 256,
-  "batched_wall_s": 16.38,
-  "batched_words_per_s": 5506.0,
+  "batched_wall_s": 6.5,
+  "batched_words_per_s": 13873.4,
   "sequential_sample_words": 500,
-  "sequential_wall_s": 2.5,
-  "sequential_words_per_s": 200.0
+  "sequential_wall_s": 3.02,
+  "sequential_words_per_s": 165.4
 }
