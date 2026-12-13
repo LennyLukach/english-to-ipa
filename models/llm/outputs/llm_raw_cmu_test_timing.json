@@ -1,0 +1,12 @@
+{
+  "split": "data/processed/cmu_test.tsv",
+  "n_words": 90169,
+  "setting": "zero-shot",
+  "model": "Qwen/Qwen3-8B",
+  "backend": "vllm 0.35.0",
+  "gpu": "2x Tesla T4",
+  "model_load_s": 72.6,
+  "inference_s": 3189.0,
+  "words_per_s": 28.3,
+  "training_time_s": 0
+}
