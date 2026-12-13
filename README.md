@@ -4,7 +4,8 @@ Grapheme-to-phoneme conversion for US English.
 
 Given an English word, predict its pronunciation as a sequence of IPA phones. For example, `cat` becomes `k æ t`.
 
-Team: Ayan Chandra and Lenny Lukach.
+**Team:** Ayan Chandra and Lenny Lukach.
+
 **Team change:** Our third team member, Marselis Singh took a leave of absence before starting his part, a Phonetisaurus n-gram model. With the professor's approval, we replaced it with a simpler zero-shot LLM method.
 
 We compare three models:
