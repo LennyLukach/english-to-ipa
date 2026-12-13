@@ -32,12 +32,12 @@ Run everything from the repo root.
 
 ```
 python3 -m venv .venv && source .venv/bin/activate
-pip install torch numpy rapidfuzz==3.14.6 panphon
+pip install -r requirements.txt
 ```
 
 **2. Train the model (optional)**
 
-The trained weights are already saved in `outputs/best.pt`, so this step can be skipped. Retraining took about 34 minutes on a CPU.
+The trained weights are already saved in `outputs/best.pt`, so this step can be skipped. Retraining took about 34 minutes.
 
 ```
 python models/neural/src/train.py
@@ -89,4 +89,4 @@ What the columns mean:
 
 **Speed**
 
-The neural model handles about 3,700 to 5,500 words per second in batches of 256, or about 90 to 200 words per second one word at a time, on a CPU. Training took about 34 minutes. eSpeak runs at about 300 words per second with 8 workers and needs no training.
+On a MacBook Pro GPU, the neural model handles about 4,500 to 13,900 words per second in batches of 256, or about 130 to 165 words per second one word at a time. Training took about 34 minutes. eSpeak runs at about 300 words per second with 8 workers and needs no training.

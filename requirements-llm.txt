@@ -1,0 +1,6 @@
+# Only needed to regenerate the LLM predictions (needs an NVIDIA GPU; results were run with vLLM 0.35.0 on Kaggle).
+# Re-scoring the committed LLM outputs does not need this file.
+vllm==0.35.0
+# Fallback backend used by the Kaggle notebook if vLLM does not run:
+# transformers
+# accelerate
