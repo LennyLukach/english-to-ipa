@@ -1,8 +1,10 @@
+NOTE: Informal working notes shared between the project members for context during development. The README and the final report give the official description of the methods and results.
+
 CHECK-IN NOTES: RULE-BASED METHOD (eSpeak NG)
 CS4120 G2P project (Lenny, Ayan, Marselis)
 
-What this file is: a quick draft of the rule-based results and what they mean,
-for the final report. Numbers come from models/espeak/outputs/espeak_<split>_metrics.json
+What this file is: a quick draft of the rule-based results and what they mean.
+Numbers come from models/espeak/outputs/espeak_<split>_metrics.json
 and espeak_raw_<split>_timing.json in the same folder. To regenerate (from the repo root, venv with
 rapidfuzz + panphon, espeak-ng installed):
 

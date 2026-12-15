@@ -1,4 +1,6 @@
-NOTES: ZERO-SHOT LLM MODEL (Qwen3-8B)
+NOTE: Informal working notes shared between the project members for context during development. The README and the final report give the official description of the methods and results.
+
+ZERO-SHOT LLM MODEL (Qwen3-8B)
 CS4120 G2P project. Replaces the n-gram model (Marselis is out of the project).
 
 Numbers come from models/llm/outputs/llm_<split>_metrics.json and llm_raw_<split>_timing.json.
